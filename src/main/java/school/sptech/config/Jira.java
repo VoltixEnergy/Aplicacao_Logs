@@ -28,14 +28,14 @@ public class Jira {
         this.authHeader = "Basic " + Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
 
         this.httpClient = HttpClient.newBuilder()
-              .connectTimeout(Duration.ofSeconds(30))
-              .build();
+                .connectTimeout(Duration.ofSeconds(30))
+                .build();
 
         this.objectMapper = new ObjectMapper();
     }
 
     public String createIssue(String projectKey, String summary, String issueType)
-          throws IOException, InterruptedException {
+            throws IOException, InterruptedException {
         // Monta o corpo da requisição usando os DTOs
         ProjectDto project = new ProjectDto(projectKey);
         IssueTypeDto type = new IssueTypeDto(issueType);
@@ -47,13 +47,13 @@ public class Jira {
 
         // Cria a requisição POST para o endpoint de criação de issues
         HttpRequest request = HttpRequest.newBuilder()
-              .uri(URI.create(baseUrl + "/rest/api/3/issue"))
-              .timeout(Duration.ofSeconds(60))
-              .header("Authorization", authHeader)
-              .header("Content-Type", "application/json")
-              .header("Accept", "application/json")
-              .POST(HttpRequest.BodyPublishers.ofString(json))
-              .build();
+                .uri(URI.create(baseUrl + "/rest/api/3/issue"))
+                .timeout(Duration.ofSeconds(60))
+                .header("Authorization", authHeader)
+                .header("Content-Type", "application/json")
+                .header("Accept", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
 
         // Envia a requisição
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());

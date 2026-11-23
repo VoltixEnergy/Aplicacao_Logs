@@ -2,6 +2,7 @@ package school.sptech;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 //import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import school.sptech.config.Jira;
@@ -16,6 +17,9 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 //import java.util.List;
+import java.util.List;
+import java.util.UUID;
+
 
 
 public class Models {
@@ -26,9 +30,10 @@ public class Models {
     JdbcTemplate jdbcTemplate = new JdbcTemplate(conexao.getConexao());
 
     public void insertAlerta(Integer metricaId, Integer prioridade, String tipo, String descricao) {
+        UUID uuid = UUID.randomUUID();
         String sql = """
-                INSERT INTO voltix.alerta (metrica_id, prioridade, tipo, descricao, enviado_em)
-                	VALUES (?,?,?,?,?);
+                INSERT INTO voltix.alerta (id, metrica_id, prioridade, tipo, descricao, enviado_em)
+                	VALUES (?,?,?,?,?,?);
                 """;
 
         LocalDateTime dateTime = LocalDateTime.now();
@@ -36,6 +41,7 @@ public class Models {
 
         System.out.println("Vou inserir no banco:");
         System.out.println(sql);
+        System.out.println(uuid);
         System.out.println(metricaId);
         System.out.println(prioridade);
         System.out.println(tipo);
@@ -43,12 +49,26 @@ public class Models {
         System.out.println(dateTime.format(format));
 
         jdbcTemplate.update(sql,
+                uuid,
                 metricaId,
                 prioridade,
                 tipo,
                 descricao,
                 dateTime.format(format)
         );
+    }
+
+    public List<String> listAllIdEmpresa() {
+        String sql = """
+            SELECT empresa.id FROM voltix.empresa
+            """;
+
+        List<String> ids = jdbcTemplate.queryForList(
+                sql,
+                String.class
+        );
+
+        return ids;
     }
 
 //    public List<Metrica> selectMetricaForMacAddress(String macAddress) {
@@ -97,7 +117,7 @@ public class Models {
         return url.trim().toLowerCase();
     }
 
-    public String selectMacAddressFromMetricId(Integer metricId) {
+    public String selectMacAddressFromMetricId(String metricId) {
         String sql = """
                 SELECT instancia.endereco_mac
                 FROM voltix.instancia
@@ -201,7 +221,7 @@ public class Models {
         String email = selectEmailFromMacAddress(macAddress); // ex: nome.sobrenome@email.com --> detalhe: ele tem que ser um membro no jira
         System.out.println("Dei select no email");
         // LEMBRA DE MUDAR O TOKEN DO JIRA, ELE TROCA DEPOIS DE UM TEMPO
-        String apiToken = "API_TOKEN";
+        String apiToken = "ATATT3xFfGF0_i9-HbC35dW1hrJZmSmnIZeRdTQjA_qOZ7Uy2HhpqxBVNqkyxTIg5abbQWoL7JJeC3mPhw9WolTd4Bgs8eXWd1hsRigxTU_X0Lsu_IzPPxvsLBLciZNkn75ZPuA_03roe3AFcAEG8Q74rcYL9wni32ltOIlr_JAFO35Kmva8roY=C1AA937D";
         Jira jira = new Jira(baseUrl, email, apiToken);
         System.out.println("Criei a conexão com o Jira");
 
