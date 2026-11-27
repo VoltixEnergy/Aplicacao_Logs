@@ -7,6 +7,7 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="Aplicacao_Logs" />
+        <module name="java-jira-integration" />
       </profile>
     </annotationProcessing>
   </component>

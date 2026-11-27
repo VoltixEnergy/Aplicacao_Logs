@@ -1,11 +1,14 @@
 package school.sptech;
 
 import com.fasterxml.jackson.databind.JsonNode;
-
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.*;
 
 import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
 
 public class Main {
 
@@ -19,6 +22,37 @@ public class Main {
         // aqui vai ser expecificamente o gold pela regra de negocio
         S3Client s3Client = new S3Provider().getS3Client();
         String bucketName = "s3-bucket-s3-activity"; // ex: bucket-raw-bronze-01
+
+
+
+        // ------------------------------------------ AGENDAMENTO ------------------------------------------
+
+        ScheduledExecutorService agendador = Executors.newSingleThreadScheduledExecutor();
+
+        agendador.scheduleWithFixedDelay(() -> {
+            try {
+                executarMonitoramento(models, s3Client, bucketName);
+
+            } catch (Exception e) {
+                System.out.println(e.getMessage());
+            }
+        }, 0, 5, TimeUnit.MINUTES);
+
+
+        // Quando o programa for encerrado, para o agendamento e fecha a conexã com o S3
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            agendador.shutdown();
+            s3Client.close();
+        }));
+    }
+
+    public static void executarMonitoramento(
+            Models models,
+            S3Client s3Client,
+            String bucketName
+    ) {
+
+
 
         List<String> empresasId = models.listAllIdEmpresa();
 
@@ -51,24 +85,26 @@ public class Main {
                             models.sendAlertToJira(macAddress, goldData.get(i).get("title").asText());
                             // tanto salvar no MYSQL que enviou o alerta
                             models.insertAlerta(
-                                    goldData.get(i).get("metric_id").asInt(),
+                                    goldData.get(i).get("metric_id").asInt(), // ASTEXT()???
                                     goldData.get(i).get("priority").asInt(),
                                     goldData.get(i).get("title").asText(),
                                     goldData.get(i).get("description").asText()
                             );
-                            // aqui nós vamos mover o arquivo para a pasta de processados
-                            models.moverArquivoS3(
-                                    s3Client,
-                                    bucketName,
-                                    key,
-                                    bucketName,
-                                    keyDesino
-                            );
+
                         } catch (RuntimeException e) {
                             throw new RuntimeException(e);
                         }
-
                     }
+
+                    // aqui nós vamos mover o arquivo para a pasta de processados
+                    models.moverArquivoS3(
+                            s3Client,
+                            bucketName,
+                            key,
+                            bucketName,
+                            keyDesino
+                    );
+
                 } catch (Exception e) {
                     // vai pegar qualquer excessao que ocorra, e aqui encerra o código
                     throw new RuntimeException(e);
