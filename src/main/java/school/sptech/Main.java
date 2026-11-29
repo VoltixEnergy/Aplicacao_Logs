@@ -74,7 +74,9 @@ public class Main {
                     String macAddress = models.selectMacAddressFromMetricId(metricId);
 
                     models.sendAlertToJira(macAddress, title);
+                    System.out.println("PASSOU JIRA");
                     models.insertAlerta(metricId, alertType, description);
+                    System.out.println("PASSOU INSERT");
 
                     alertasRelatorio.add(new AlertaRelatorioDTO(
                             metricId,
@@ -82,6 +84,8 @@ public class Main {
                             title,
                             description
                     ));
+                    System.out.println("ADD RELATORIO");
+
                 }
 
                 if (!alertasRelatorio.isEmpty()) {
@@ -89,7 +93,7 @@ public class Main {
                     byte[] pdfBytes = conversorPdf.converterHtmlParaBytesPdf(html);
 
                     String dataHora = LocalDateTime.now().format(formatoArquivo);
-                    String keyPdf = "gold/relatorios/relatorio-alertas_%s_%s.pdf".formatted(id, dataHora);
+                    String keyPdf = "relatorios/relatorio-alertas_%s.pdf".formatted(id);
 
                     models.enviarPdfS3(s3Client, bucketName, keyPdf, pdfBytes);
                 }

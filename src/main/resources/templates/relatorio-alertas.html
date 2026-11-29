@@ -112,7 +112,6 @@
     <tr th:each="alerta : ${alertas}">
         <td class="centro" th:text="${alerta.metricId}">1</td>
         <td th:text="${alerta.macAddress}">8C:A9:82:FD:00:CA</td>
-        <td class="centro" th:text="${alerta.prioridade}">1</td>
         <td th:text="${alerta.titulo}">Acima do limite máximo</td>
         <td th:text="${alerta.descricao}">Uso de CPU atingiu 95%</td>
     </tr>
