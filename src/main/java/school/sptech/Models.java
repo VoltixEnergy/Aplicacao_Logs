@@ -13,6 +13,8 @@ import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -215,6 +217,23 @@ public class Models {
             System.out.println(e.getMessage());
             e.printStackTrace();
         }
+    }
+
+    public void enviarPdfS3(
+            S3Client s3,
+            String bucket,
+            String keyDestino,
+            byte[] pdfBytes
+    ) {
+        System.out.println("Enviando PDF para o bucket: " + bucket + " | Chave: " + keyDestino);
+        PutObjectRequest putRequest = PutObjectRequest.builder()
+                .bucket(bucket)
+                .key(keyDestino)
+                .contentType("application/pdf")
+                .build();
+
+        s3.putObject(putRequest, RequestBody.fromBytes(pdfBytes));
+        System.out.println("PDF enviado para o bucket S3 com sucesso!");
     }
 
 // ----------------------------------- JIRA -------------------------------------------------------------
