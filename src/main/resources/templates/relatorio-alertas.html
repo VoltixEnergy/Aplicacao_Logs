@@ -2,126 +2,346 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
 <head>
     <meta charset="UTF-8"/>
-    <title>Relatório de Alertas - Voltix</title>
+    <title>Relatório Executivo - Voltix</title>
     <style>
         @page {
             size: A4;
-            margin: 1.5cm;
+            margin: 1.2cm;
 
             @bottom-left {
-                content: "Voltix • Monitoramento MDM";
+                content: "Voltix • Monitoramento de Infraestrutura MDM";
                 font-family: Helvetica, Arial, sans-serif;
-                font-size: 9px;
-                color: #888888;
+                font-size: 8.5px;
+                color: #64748b;
             }
 
             @bottom-right {
                 content: "Página " counter(page) " de " counter(pages);
                 font-family: Helvetica, Arial, sans-serif;
-                font-size: 9px;
-                color: #888888;
+                font-size: 8.5px;
+                color: #64748b;
             }
         }
 
         body {
             font-family: Helvetica, Arial, sans-serif;
-            font-size: 11px;
+            font-size: 10.5px;
             color: #0f172a;
-        }
-
-        h1 {
-            color: #0f172a;
-            text-align: center;
-            margin-bottom: 4px;
-        }
-
-        .subtitulo {
-            color: #64748b;
-            text-align: center;
-            margin-top: 0;
-            margin-bottom: 20px;
-        }
-
-        .resumo {
             background-color: #f1f5f9;
-            border: 1px solid #cbd5e1;
-            padding: 10px 14px;
-            margin-bottom: 16px;
-            font-size: 11.5px;
+            margin: 0;
+            padding: 0;
         }
 
-        table {
+        /* Cabeçalho Escuro Voltix */
+        .header {
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+
+        .header-table {
             width: 100%;
             border-collapse: collapse;
         }
 
-        th {
-            background-color: #0f172a;
-            color: #ffffff;
-            text-align: left;
-            padding: 7px;
-            font-size: 10.5px;
+        .brand {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ed7d31;
+            letter-spacing: 1px;
         }
 
-        td {
+        .report-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-top: 3px;
+        }
+
+        .header-meta {
+            text-align: right;
+            font-size: 9.5px;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        .header-meta strong {
+            color: #ffffff;
+        }
+
+        /* Cards */
+        .card {
+            background-color: #ffffff;
             border: 1px solid #cbd5e1;
-            padding: 6px 7px;
-            font-size: 10px;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 11.5px;
+            font-weight: bold;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 6px;
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+
+        /* Grid superior de 2 colunas via tabela */
+        .top-grid {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-bottom: 12px;
+        }
+
+        .col-kpi {
+            width: 34%;
+            vertical-align: top;
+            padding-right: 10px;
+        }
+
+        .col-comp {
+            width: 66%;
             vertical-align: top;
         }
 
-        tr:nth-child(even) td {
+        .kpi-box {
+            text-align: center;
+            padding: 14px 8px;
+        }
+
+        .kpi-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #0f172a;
+            margin: 6px 0 10px 0;
+        }
+
+        .badge-ok {
+            display: inline-block;
+            background-color: #e2e8f0;
+            color: #0f172a;
+            font-weight: bold;
+            font-size: 9.5px;
+            padding: 5px 10px;
+            border-radius: 12px;
+        }
+
+        .badge-alerta {
+            display: inline-block;
+            background-color: #fee2e2;
+            color: #b91c1c;
+            font-weight: bold;
+            font-size: 9.5px;
+            padding: 5px 10px;
+            border-radius: 12px;
+        }
+
+        .kpi-sub {
+            font-size: 9px;
+            color: #64748b;
+            margin-top: 10px;
+        }
+
+        /* Tabelas de dados */
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table.data-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            text-align: left;
+            padding: 6px 8px;
+            font-size: 9.5px;
+        }
+
+        table.data-table td {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 6px 8px;
+            font-size: 9.5px;
+        }
+
+        table.data-table tr:nth-child(even) td {
             background-color: #f8fafc;
         }
 
-        .centro {
+        .num {
+            text-align: right;
+        }
+
+        .center {
             text-align: center;
         }
 
-        .total {
-            text-align: right;
+        /* Barra visual de progresso */
+        .bar-bg {
+            width: 100%;
+            background-color: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 8px;
+            border-radius: 4px;
+        }
+
+        .tag-critico {
+            background-color: #fee2e2;
+            color: #b91c1c;
             font-weight: bold;
-            font-size: 12px;
-            margin-top: 12px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 8.5px;
         }
     </style>
 </head>
 <body>
 
-<h1>Relatório de Alertas Processados — Voltix</h1>
-<p class="subtitulo"
-   th:text="'Empresa ID: ' + ${empresaId} + ' | Gerado em ' + ${#temporals.format(dataGeracao, 'dd/MM/yyyy HH:mm')}">
-    Empresa ID: 1 | Gerado em 28/11/2026 18:30
-</p>
-
-<div class="resumo">
-    Total de alertas registrados neste ciclo: <strong th:text="${totalAlertas}">0</strong>
+<!-- CABEÇALHO -->
+<div class="header">
+    <table class="header-table">
+        <tr>
+            <td>
+                <div class="brand">VOLTIX</div>
+                <div class="report-title">Relatório Executivo — Monitoramento de Alertas</div>
+            </td>
+            <td class="header-meta">
+                <div>Empresa: <strong th:text="${nomeEmpresa}">Voltix Energy</strong></div>
+                <div>Gerado em: <strong th:text="${#temporals.format(dataGeracao, 'dd/MM/yyyy às HH:mm')}">29/11/2026 às 16:00</strong></div>
+            </td>
+        </tr>
+    </table>
 </div>
 
-<table>
-    <thead>
+<!-- LINHA 1: KPI MENSAL + DISTRIBUIÇÃO POR COMPONENTE -->
+<table class="top-grid">
     <tr>
-        <th class="centro">Métrica ID</th>
-        <th>MAC Address</th>
-        <th class="centro">Prioridade</th>
-        <th>Título</th>
-        <th>Descrição</th>
+        <td class="col-kpi">
+            <div class="card" style="margin-bottom: 0; height: 175px;">
+                <h2 class="card-title">Total de Alertas (Mês Atual)</h2>
+                <div class="kpi-box">
+                    <div class="kpi-number" th:text="${totalMesAtual}">10</div>
+                    <div th:class="${metaUltrapassada} ? 'badge-alerta' : 'badge-ok'"
+                         th:text="'Meta: menos de ' + ${metaMesAnterior} + ' alertas'">
+                        Meta: menos de 20 alertas
+                    </div>
+                    <div class="kpi-sub"
+                         th:text="${metaUltrapassada} ? 'Atenção: volume acima do mês anterior' : 'Estável: dentro da meta operacional'">
+                        Estável: dentro da meta operacional
+                    </div>
+                </div>
+            </div>
+        </td>
+        <td class="col-comp">
+            <div class="card" style="margin-bottom: 0; height: 175px;">
+                <h2 class="card-title">Distribuição dos Alertas nos Componentes (Mês Atual)</h2>
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th style="width: 24%;">Componente</th>
+                        <th style="width: 44%;">Proporção</th>
+                        <th class="num" style="width: 16%;">Alertas</th>
+                        <th class="num" style="width: 16%;">%</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="comp : ${porComponente}">
+                        <td style="font-weight: bold;" th:text="${comp.nome}">CPU</td>
+                        <td>
+                            <div class="bar-bg">
+                                <div class="bar-fill"
+                                     th:style="'width:' + ${#numbers.formatDecimal(comp.percentual, 1, 0, 'POINT')} + '%; background-color:' + ${comp.cor} + ';'">
+                                </div>
+                            </div>
+                        </td>
+                        <td class="num" th:text="${comp.total}">3</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(comp.percentual, 1, 1, 'COMMA')} + '%'">30,0%</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </td>
     </tr>
-    </thead>
-    <tbody>
-    <tr th:each="alerta : ${alertas}">
-        <td class="centro" th:text="${alerta.metricId}">1</td>
-        <td th:text="${alerta.macAddress}">8C:A9:82:FD:00:CA</td>
-        <td class="centro" th:text="${alerta.prioridade}">1</td>
-        <td th:text="${alerta.titulo}">Acima do limite máximo</td>
-        <td th:text="${alerta.descricao}">Uso de CPU atingiu 95%</td>
-    </tr>
-    </tbody>
 </table>
 
-<p class="total" th:text="'Total de ocorrências no relatório: ' + ${totalAlertas}">
-    Total de ocorrências no relatório: 0
-</p>
+<!-- LINHA 2: HISTÓRICO DOS ÚLTIMOS 4 MESES -->
+<div class="card">
+    <h2 class="card-title">Evolução e Gravidade dos Alertas (Últimos 4 Meses)</h2>
+    <table class="data-table">
+        <thead>
+        <tr>
+            <th>Mês</th>
+            <th class="num">Abaixo do Mínimo</th>
+            <th class="num">Próximo ao Máximo</th>
+            <th class="num">Acima do Máximo (Crítico)</th>
+            <th class="num">Total do Mês</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="m : ${ultimos4Meses}">
+            <td style="font-weight: bold;" th:text="${m.mes}">Novembro</td>
+            <td class="num" th:text="${m.abaixoMinimo}">0</td>
+            <td class="num" th:text="${m.proximoMaximo}">5</td>
+            <td class="num" style="color: #b91c1c; font-weight: bold;" th:text="${m.acimaMaximo}">5</td>
+            <td class="num" style="font-weight: bold;" th:text="${m.total}">10</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- LINHA 3: SERVIDORES MAIS CRÍTICOS NO MÊS -->
+<div class="card">
+    <h2 class="card-title">Servidores com Maior Incidência de Alertas (Mês Atual)</h2>
+    <table class="data-table">
+        <thead>
+        <tr>
+            <th>Servidor / Instância</th>
+            <th>MAC Address</th>
+            <th class="num">Alertas Críticos</th>
+            <th class="num">Total de Alertas</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="srv : ${servidoresCriticos}">
+            <td style="font-weight: bold;" th:text="${srv.servidor}">Servidor Principal</td>
+            <td th:text="${srv.macAddress}">52540038C674</td>
+            <td class="num"><span class="tag-critico" th:text="${srv.criticos}">5</span></td>
+            <td class="num" style="font-weight: bold;" th:text="${srv.totalAlertas}">10</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- LINHA 4: ÚLTIMOS ALERTAS PROCESSADOS NESTE CICLO -->
+<div class="card" style="margin-bottom: 0;">
+    <h2 class="card-title" th:text="'Últimas Ocorrências Registradas (' + ${#lists.size(alertasCiclo)} + ' no último ciclo)'">
+        Últimas Ocorrências Registradas
+    </h2>
+    <table class="data-table">
+        <thead>
+        <tr>
+            <th style="width: 18%;">MAC Address</th>
+            <th style="width: 32%;">Ocorrência</th>
+            <th style="width: 50%;">Detalhamento</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="alerta : ${alertasCiclo}">
+            <td th:text="${alerta.macAddress}">52540038C674</td>
+            <td style="font-weight: bold;" th:text="${alerta.titulo}">RAM ultrapassou o limite máximo</td>
+            <td th:text="${alerta.descricao}">RAM em 83,2%, acima do máximo configurado (70%).</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
 
 </body>
 </html>
