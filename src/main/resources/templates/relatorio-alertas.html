@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Relatório de Alertas - Voltix</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+
+            @bottom-left {
+                content: "Voltix • Monitoramento MDM";
+                font-family: Helvetica, Arial, sans-serif;
+                font-size: 9px;
+                color: #888888;
+            }
+
+            @bottom-right {
+                content: "Página " counter(page) " de " counter(pages);
+                font-family: Helvetica, Arial, sans-serif;
+                font-size: 9px;
+                color: #888888;
+            }
+        }
+
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 11px;
+            color: #0f172a;
+        }
+
+        h1 {
+            color: #0f172a;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .subtitulo {
+            color: #64748b;
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .resumo {
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            font-size: 11.5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #0f172a;
+            color: #ffffff;
+            text-align: left;
+            padding: 7px;
+            font-size: 10.5px;
+        }
+
+        td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 7px;
+            font-size: 10px;
+            vertical-align: top;
+        }
+
+        tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+
+        .centro {
+            text-align: center;
+        }
+
+        .total {
+            text-align: right;
+            font-weight: bold;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Relatório de Alertas Processados — Voltix</h1>
+<p class="subtitulo"
+   th:text="'Empresa ID: ' + ${empresaId} + ' | Gerado em ' + ${#temporals.format(dataGeracao, 'dd/MM/yyyy HH:mm')}">
+    Empresa ID: 1 | Gerado em 28/11/2026 18:30
+</p>
+
+<div class="resumo">
+    Total de alertas registrados neste ciclo: <strong th:text="${totalAlertas}">0</strong>
+</div>
+
+<table>
+    <thead>
+    <tr>
+        <th class="centro">Métrica ID</th>
+        <th>MAC Address</th>
+        <th class="centro">Prioridade</th>
+        <th>Título</th>
+        <th>Descrição</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="alerta : ${alertas}">
+        <td class="centro" th:text="${alerta.metricId}">1</td>
+        <td th:text="${alerta.macAddress}">8C:A9:82:FD:00:CA</td>
+        <td th:text="${alerta.titulo}">Acima do limite máximo</td>
+        <td th:text="${alerta.descricao}">Uso de CPU atingiu 95%</td>
+    </tr>
+    </tbody>
+</table>
+
+<p class="total" th:text="'Total de ocorrências no relatório: ' + ${totalAlertas}">
+    Total de ocorrências no relatório: 0
+</p>
+
+</body>
+</html>

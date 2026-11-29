@@ -2,6 +2,7 @@ package school.sptech;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 //import org.springframework.jdbc.core.BeanPropertyRowMapper;
@@ -12,6 +13,8 @@ import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -29,11 +32,12 @@ public class Models {
     Dev conexao = new Dev();
     JdbcTemplate jdbcTemplate = new JdbcTemplate(conexao.getConexao());
 
-    public void insertAlerta(Integer metricaId, Integer prioridade, String tipo, String descricao) {
+    public void insertAlerta(String metricaId, Integer tipo, String descricao) {
+        System.out.println("INSERT ALERTA");
         UUID uuid = UUID.randomUUID();
         String sql = """
-                INSERT INTO voltix.alerta (id, metrica_id, prioridade, tipo, descricao, enviado_em)
-                	VALUES (?,?,?,?,?,?);
+                INSERT INTO voltix.alerta (id, metrica_id, tipo, descricao, enviado_em)
+                	VALUES (?,?,?,?,?);
                 """;
 
         LocalDateTime dateTime = LocalDateTime.now();
@@ -43,15 +47,13 @@ public class Models {
         System.out.println(sql);
         System.out.println(uuid);
         System.out.println(metricaId);
-        System.out.println(prioridade);
         System.out.println(tipo);
         System.out.println(descricao);
         System.out.println(dateTime.format(format));
 
         jdbcTemplate.update(sql,
-                uuid,
+                uuid.toString(),
                 metricaId,
-                prioridade,
                 tipo,
                 descricao,
                 dateTime.format(format)
@@ -128,8 +130,13 @@ public class Models {
                 """;
         System.out.println("Vou fazer a query:");
         System.out.println(sql);
-        String macAddres = jdbcTemplate.queryForObject(sql,String.class,metricId);
-        return macAddres;
+        System.out.println("METRICA: " + metricId);
+        try {
+            return jdbcTemplate.queryForObject(sql, String.class, metricId);
+        } catch (EmptyResultDataAccessException e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 
 //    public Metrica selectMetricaFromMacAddressAndEspecificacao(String macAddress,String especificacao) {
@@ -212,6 +219,23 @@ public class Models {
         }
     }
 
+    public void enviarPdfS3(
+            S3Client s3,
+            String bucket,
+            String keyDestino,
+            byte[] pdfBytes
+    ) {
+        System.out.println("Enviando PDF para o bucket: " + bucket + " | Chave: " + keyDestino);
+        PutObjectRequest putRequest = PutObjectRequest.builder()
+                .bucket(bucket)
+                .key(keyDestino)
+                .contentType("application/pdf")
+                .build();
+
+        s3.putObject(putRequest, RequestBody.fromBytes(pdfBytes));
+        System.out.println("PDF enviado para o bucket S3 com sucesso!");
+    }
+
 // ----------------------------------- JIRA -------------------------------------------------------------
 
     public void sendAlertToJira(String macAddress, String title) {
@@ -221,7 +245,7 @@ public class Models {
         String email = selectEmailFromMacAddress(macAddress); // ex: nome.sobrenome@email.com --> detalhe: ele tem que ser um membro no jira
         System.out.println("Dei select no email");
         // LEMBRA DE MUDAR O TOKEN DO JIRA, ELE TROCA DEPOIS DE UM TEMPO
-        String apiToken = "ATATT3xFfGF0_i9-HbC35dW1hrJZmSmnIZeRdTQjA_qOZ7Uy2HhpqxBVNqkyxTIg5abbQWoL7JJeC3mPhw9WolTd4Bgs8eXWd1hsRigxTU_X0Lsu_IzPPxvsLBLciZNkn75ZPuA_03roe3AFcAEG8Q74rcYL9wni32ltOIlr_JAFO35Kmva8roY=C1AA937D";
+        String apiToken = "ATATT3xFfGF01k0Pbo0BM3KMIw7RlBQY0PfkHSyDAzky6vzwNEna6JDM-PFG34cI0HIaZ3EKEFcOT6WJxmCjShT-4dTdxa9RQY8MYm9hnlW-_PN1uuobeGKoICPwCf7Vub_vulbVk-l_1q0oBXVPUdlEjVc88t52bv3GnJ6GHVTvWgO-nt1G6BA=5344F72D";
         Jira jira = new Jira(baseUrl, email, apiToken);
         System.out.println("Criei a conexão com o Jira");
 
