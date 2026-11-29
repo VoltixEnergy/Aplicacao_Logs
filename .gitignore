@@ -42,3 +42,5 @@ build/
 
 Dev.java
 S3Provider.java
+
+.env

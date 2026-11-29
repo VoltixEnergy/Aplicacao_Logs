@@ -21,7 +21,7 @@ public class Main {
         // Nessa parte o codigo vai pegar os dados dos buckes
         // aqui vai ser expecificamente o gold pela regra de negocio
         S3Client s3Client = new S3Provider().getS3Client();
-        String bucketName = "s3-bucket-s3-activity"; // ex: bucket-raw-bronze-01
+        String bucketName = "voltix-s3-bucket-gold"; // ex: bucket-raw-bronze-01
 
 
 
@@ -58,8 +58,8 @@ public class Main {
 
         for (String id : empresasId) {
             try {
-                String key = "gold/%s.json".formatted(id); // ex: 01-bronze/2026-04-06_10-30_ap01.json
-                String keyDesino = "gold/nao-existe/%s.json".formatted(id); // seguindo o exemplo de cima -> ex: 01-bronze/processed/2026-04-06_10-30_ap01.json
+                String key = "alerts/%s.json".formatted(id); // ex: 01-bronze/2026-04-06_10-30_ap01.json
+                String keyDesino = "alerts/processed/%s.json".formatted(id); // seguindo o exemplo de cima -> ex: 01-bronze/processed/2026-04-06_10-30_ap01.json
 
                 //------------------------------------------------ MAIN -------------------------------------------------------------------
 
@@ -71,27 +71,32 @@ public class Main {
 
                     // Aqui após lido o arquivo, separo a parte do json que o java vai usar,
                     // em poucas palavras descartamos o resto json que é desnecessario
-                    goldData = goldData.get("alert_sender_data");
+                    System.out.println(goldData);
+                    JsonNode alertasData = goldData.get("alert_sender_data");
 
                     // nesse momento a variavel ja é basicamente um vetor, só que melhor,
                     // então eu levei em consideração que o json ele apenas vai se reescrever por cima,
                     // assim ele passa por todas as anomalias que a ETL já separou
-                    for (int i = 0; i < goldData.size(); i++) {
+                    for (int i = 0; i < alertasData.size(); i++) {
                         // nesse momento ele vai pegar o macaddress porque eu penso que é a melhor maneira de pegar os dados
                         // do cliente e enviar para o JIRA de um modo mais seguro
-                        String macAddress = models.selectMacAddressFromMetricId(goldData.get(i).get("metric_id").asText());
+                        String macAddress = models.selectMacAddressFromMetricId(alertasData.get(i).get("metric_id").asText());
+                        System.out.println("MAC: " + macAddress);
                         try {
+                            System.out.println("INDEX: " + i);
+                            System.out.println("ALERTAS DATA: " + alertasData.get(i).toString());
                             // aqui ele ja vai mandar os dados tanto para o JIRA
-                            models.sendAlertToJira(macAddress, goldData.get(i).get("title").asText());
+                            models.sendAlertToJira(macAddress, alertasData.get(i).get("title").asText());
+                            System.out.println("PASSOU");
                             // tanto salvar no MYSQL que enviou o alerta
                             models.insertAlerta(
-                                    goldData.get(i).get("metric_id").asInt(), // ASTEXT()???
-                                    goldData.get(i).get("priority").asInt(),
-                                    goldData.get(i).get("title").asText(),
-                                    goldData.get(i).get("description").asText()
+                                alertasData.get(i).get("metric_id").asText(), // ASTEXT()???
+                                alertasData.get(i).get("alert_type").asInt(),
+                                alertasData.get(i).get("description").asText()
                             );
 
                         } catch (RuntimeException e) {
+                            System.out.println("ERRO");
                             throw new RuntimeException(e);
                         }
                     }
